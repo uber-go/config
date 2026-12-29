@@ -73,6 +73,9 @@ func replace(lookUp LookupFunc) func(in string) (string, error) {
 			return envVal, nil
 		}
 
+		if sep == -1 {
+			return "", fmt.Errorf("environment variable %q is not set and has no default", key)
+		}
 		if def == "" {
 			return "", fmt.Errorf(`default is empty for %q (use "" for empty string)`, key)
 		} else if def == _emptyDefault {

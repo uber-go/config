@@ -294,3 +294,15 @@ func TestTransformLimit(t *testing.T) {
 		)
 	}
 }
+
+func TestMissingVariableWithoutDefault(t *testing.T) {
+	missing := func(string) (string, bool) { return "", false }
+	for _, input := range []string{"$POD", "${POD}"} {
+		_, err := expandVariables(missing, bytes.NewBufferString(input))
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), `environment variable "POD" is not set`)
+	}
+	_, err := expandVariables(missing, bytes.NewBufferString("${POD:}"))
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), `default is empty for "POD"`)
+}
